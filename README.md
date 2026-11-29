@@ -1,76 +1,76 @@
-# توقع سعر العربية
+# Car Price Prediction
 
-مشروع machine learning بياخد بيانات عربيات مستعملة (الماركة، السنة، العداد، سعة الموتور، نوع الوقود، ناقل الحركة، عدد الملاك) ويتعلم منها يتوقع السعر.
+A small machine learning project that takes used-car data (brand, year, mileage, engine size, fuel type, transmission, previous owners) and learns to predict the price.
 
-المشروع بـ Python و pandas و scikit-learn، والنوتبوك فيه الشرح خطوة بخطوة بالعربي.
+Built with Python, pandas and scikit-learn. The notebook goes through every step and explains it.
 
-## الملفات
+## Files
 
-| الملف | إيه فيه |
+| File | What it is |
 | --- | --- |
-| `car_price_prediction.ipynb` | النوتبوك كامل: تنظيف الداتا، الاستكشاف، التحويل، الموديل، والتقييم |
-| `cars_data.csv` | الداتا الخام: 1000 صف و8 أعمدة |
+| `car_price_prediction.ipynb` | The full notebook: data cleaning, exploration, encoding, model, evaluation |
+| `cars_data.csv` | The raw dataset: 1,000 rows and 8 columns |
 
-## الداتا
+## Data
 
-| العمود | معناه | المدى |
+| Column | Meaning | Range |
 | --- | --- | --- |
-| `Brand` | ماركة العربية | 8 ماركات (Toyota, Mercedes, Hyundai, Nissan, BMW, Honda, Mazda, Kia) |
-| `Year` | سنة الصنع | 2010 إلى 2023 |
-| `Mileage` | العداد بالكيلومتر | 5,207 إلى 199,812 |
-| `Engine_Size` | سعة الموتور باللتر | 1.0 إلى 4.0 |
-| `Fuel_Type` | نوع الوقود | Petrol, Diesel, Electric, Hybrid |
-| `Transmission` | ناقل الحركة | Manual, Automatic |
-| `Previous_Owners` | عدد الملاك السابقين | 1 إلى 5 |
-| `Price` | السعر، وهو اللي بنتوقعه | 3,000 إلى 43,994 |
+| `Brand` | Car brand | 8 brands (Toyota, Mercedes, Hyundai, Nissan, BMW, Honda, Mazda, Kia) |
+| `Year` | Model year | 2010 to 2023 |
+| `Mileage` | Odometer in km | 5,207 to 199,812 |
+| `Engine_Size` | Engine size in liters | 1.0 to 4.0 |
+| `Fuel_Type` | Fuel type | Petrol, Diesel, Electric, Hybrid |
+| `Transmission` | Gearbox | Manual, Automatic |
+| `Previous_Owners` | Number of previous owners | 1 to 5 |
+| `Price` | The target we predict | 3,000 to 43,994 |
 
-الداتا فيها قيم ناقصة في كل الأعمدة (أكبر نسبة في `Previous_Owners`)، و13 صف من غير سعر.
+Every column has some missing values (most of all `Previous_Owners`), and 13 rows have no price at all.
 
-## الخطوات
+## Steps
 
-1. **قراءة الداتا ونظرة سريعة**: `head` و `info` و `describe` عشان نعرف أنواع الأعمدة والقيم الناقصة.
-2. **التنظيف**: تحويل `Previous_Owners` لرقم، التأكد إن مفيش صفوف مكررة، وشيل الصفوف اللي مفيهاش سعر لأن السعر هو الهدف.
-3. **تقسيم الداتا**: 80% تدريب و20% اختبار، بـ `random_state=42` عشان التقسيم يبقى ثابت.
-4. **تعويض القيم الناقصة**: الـ median للأرقام والـ most_frequent للنصوص، والـ fit على التدريب بس والاختبار بنعمله transform عشان منسرّبش معلومة.
-5. **الاستكشاف بالرسومات**: pairplot، ومتوسط السعر حسب نوع الوقود وعدد الملاك، وتوزيع الماركات، والعلاقة بين العداد والسعر.
-6. **تحويل النصوص لأرقام**: `LabelEncoder` للـ `Transmission` لأن قيمها اتنين بس، و `OneHotEncoder` للـ `Brand` و `Fuel_Type` لأن مفيش ترتيب بينهم.
-7. **الـ Scaling**: `RobustScaler` للـ `Mileage` لأن فيها قيم كبيرة وشاذة، و `StandardScaler` للـ `Year`.
-8. **الموديل**: `LinearRegression` كبداية.
-9. **الـ log على السعر**: `log1p` للسعر في التدريب والاختبار لأن السعر عنده skew عالي.
-10. **التقييم**: MAE و MSE و RMSE و R² و MAPE.
+1. **Load and inspect**: `head`, `info` and `describe` to see the column types and the missing values.
+2. **Clean**: convert `Previous_Owners` to a number, check for duplicate rows (there are none), and drop the rows with no price since price is the target.
+3. **Split**: 80% train and 20% test with `random_state=42` so the split is reproducible.
+4. **Impute missing values**: median for numeric columns and most frequent value for text columns. The imputer is fitted on the training set only, and the test set is only transformed, to avoid leaking information.
+5. **Explore with plots**: a pairplot, average price by fuel type and by number of owners, the brand distribution, and mileage against price.
+6. **Encode text**: `LabelEncoder` for `Transmission` (only two values) and `OneHotEncoder` for `Brand` and `Fuel_Type` (no order between them).
+7. **Scale**: `RobustScaler` for `Mileage` because of its large values and outliers, and `StandardScaler` for `Year`.
+8. **Model**: `LinearRegression` as a baseline.
+9. **Log-transform the price**: `log1p` on the target for both train and test, because the price has a high skew.
+10. **Evaluate**: MAE, MSE, RMSE, R2 and MAPE.
 
-## النتايج
+## Results
 
-| الحالة | R² على بيانات الاختبار |
+| Setup | R2 on the test set |
 | --- | --- |
-| Linear Regression على السعر زي ما هو | 0.73 |
-| بعد `log1p` على السعر | 0.88 |
+| Linear Regression on the raw price | 0.73 |
+| After `log1p` on the price | 0.88 |
 
-مقاييس الموديل النهائي، محسوبة على السعر بعد الـ log:
+Metrics of the final model, computed on the log-transformed price:
 
-| المقياس | القيمة |
+| Metric | Value |
 | --- | --- |
 | MAE | 0.169 |
 | MSE | 0.052 |
 | RMSE | 0.228 |
-| R² | 0.879 |
+| R2 | 0.879 |
 | MAPE | 1.9% |
 
-الـ log فرق فعلاً، لأن السعر الأصلي كان عنده skew حوالي 2.1 بسبب شوية عربيات غالية جدًا شادة المتوسط.
+The log transform made a clear difference, because the raw price has a skew of about 2.1 caused by a few very expensive cars.
 
-ملاحظة: الأرقام دي على السعر بعد الـ log، مش بالجنيه مباشرة.
+Note: these numbers are on the log price, not in currency units.
 
-## طريقة التشغيل
+## How to run
 
 ```bash
 pip install pandas numpy matplotlib seaborn scikit-learn
 jupyter notebook car_price_prediction.ipynb
 ```
 
-خلي `cars_data.csv` في نفس فولدر النوتبوك عشان سطر `pd.read_csv('cars_data.csv')` يشتغل.
+Keep `cars_data.csv` in the same folder as the notebook so the `pd.read_csv('cars_data.csv')` line works.
 
-## الخطوات الجاية
+## Next steps
 
-- تجربة موديلات أقوى زي Random Forest و XGBoost ومقارنة النتايج.
-- رجوع التوقعات للسعر الحقيقي بـ `np.expm1` قبل حساب المقاييس النهائية.
-- تجربة features جديدة زي عمر العربية (2023 - Year) بدل السنة نفسها.
+- Try stronger models such as Random Forest and XGBoost and compare.
+- Convert predictions back with `np.expm1` before computing the final metrics.
+- Try feature engineering such as car age (2023 - Year) instead of the year itself.
